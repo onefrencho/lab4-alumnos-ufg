@@ -1,6 +1,8 @@
 package edu.ufg.alumnos.ordenamiento;
 
+import java.text.Collator;
 import java.util.Comparator;
+import java.util.Locale;
 
 import edu.ufg.alumnos.modelo.Alumno;
 
@@ -16,20 +18,20 @@ public final class ComparadoresAlumno {
 
     /** Carnet de menor a mayor. */
     public static Comparator<Alumno> porCarnet() {
-        // Fran: implementar el criterio por carnet (ascendente).
-        return (a, b) -> 0;
+        return Comparator.comparing(Alumno::getCarnet);
     }
 
-    /** Apellido de la A a la Z. */
+    /** Orden alfabetico en español por apellido y, en caso de empate, por nombre. */
     public static Comparator<Alumno> porApellido() {
-        // Fran: implementar el criterio por apellido (ascendente).
-        // Ojo con mayusculas y tildes, y si dos apellidos son iguales desempatar por nombre.
-        return (a, b) -> 0;
+        Collator alfabeto = Collator.getInstance(Locale.forLanguageTag("es"));
+        // Ignora mayusculas y tildes y conserva la ñ como letra distinta.
+        alfabeto.setStrength(Collator.PRIMARY);
+        return Comparator.comparing(Alumno::getApellido, alfabeto)
+                .thenComparing(Alumno::getNombre, alfabeto);
     }
 
     /** Promedio de mayor a menor. */
     public static Comparator<Alumno> porPromedioDesc() {
-        // Fran: implementar el criterio por promedio (descendente).
-        return (a, b) -> 0;
+        return Comparator.comparingDouble(Alumno::getPromedio).reversed();
     }
 }
