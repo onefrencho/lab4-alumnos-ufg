@@ -2,6 +2,7 @@ package edu.ufg.alumnos.ordenamiento;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Objects;
 
 import edu.ufg.alumnos.modelo.Alumno;
 
@@ -19,11 +20,25 @@ public final class Ordenamiento {
      *
      * @param alumnos  lista a ordenar (se modifica la misma lista)
      * @param criterio Comparator que decide el orden
+     * @throws NullPointerException si la lista o el criterio es nulo
      */
     public static void seleccion(ArrayList<Alumno> alumnos, Comparator<Alumno> criterio) {
-        // Fran: implementar Selection Sort.
-        // Por cada posicion i buscar el menor desde i hasta el final usando criterio.compare
-        // y despues intercambiarlo con el de la posicion i.
-        // Validar que la lista y el criterio no vengan null.
+        Objects.requireNonNull(alumnos, "La lista de alumnos no puede ser nula");
+        Objects.requireNonNull(criterio, "El criterio no puede ser nulo");
+
+        for (int i = 0; i < alumnos.size() - 1; i++) {
+            int menor = i;
+            for (int j = i + 1; j < alumnos.size(); j++) {
+                if (criterio.compare(alumnos.get(j), alumnos.get(menor)) < 0) {
+                    menor = j;
+                }
+            }
+
+            if (menor != i) {
+                Alumno actual = alumnos.get(i);
+                alumnos.set(i, alumnos.get(menor));
+                alumnos.set(menor, actual);
+            }
+        }
     }
 }
