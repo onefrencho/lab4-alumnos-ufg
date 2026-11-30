@@ -42,28 +42,3 @@ Para correr las pruebas: `mvn test`
 ```
 
 En la opción 1 se puede dar Enter para usar `datos/alumnos.xlsx` o escribir la ruta de otro archivo. Las opciones 2 a 5 piden importar primero.
-
-## Formato del Excel
-
-La primera fila son los encabezados y no se toma como registro. Las columnas van en este orden:
-
-| A | B | C | D | E | F | G |
-| --- | --- | --- | --- | --- | --- | --- |
-| carnet | nombre | apellido | edad | carrera | promedio | anioIngreso |
-
-Las filas vacías o con datos que no sirven (texto donde va un número, campos vacíos, promedio fuera de 0 a 10) se omiten y el programa avisa cuántas fueron. Con `datos/alumnos.xlsx` se importan 21 alumnos y se omiten 4 filas.
-
-## Estructura
-
-```
-datos/alumnos.xlsx                       Excel de pruebas
-src/main/java/edu/ufg/alumnos/
-  Main.java                              menú
-  modelo/Alumno.java                     clase Alumno
-  datos/ExcelReader.java                 lectura con Apache POI
-  ordenamiento/ComparadoresAlumno.java   criterios con Comparator
-  ordenamiento/Ordenamiento.java         Selection Sort
-  servicio/GestionAlumnos.java           ArrayList y operaciones
-src/test/java/edu/ufg/alumnos/           pruebas con JUnit
-enlaces.txt                              repo, tablero y video
-```
