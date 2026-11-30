@@ -29,7 +29,9 @@ public class ExcelReader {
             // i = 1 salta la fila de encabezados
             for (int i = 1; i <= hoja.getLastRowNum(); i++) {
                 Row fila = hoja.getRow(i);
+                // Las filas vacias tambien cuentan como omitidas
                 if (fila == null || filaVacia(fila)) {
+                    filasOmitidas++;
                     continue;
                 }
 
@@ -45,7 +47,7 @@ public class ExcelReader {
                         filasOmitidas++;
                         continue;
                     }
-                    if (edad <= 0 || anio <= 0 || promedio < 0 || promedio > 10) {
+                    if (edad <= 0 || anio <= 0 || !Double.isFinite(promedio) || promedio < 0 || promedio > 10) {
                         filasOmitidas++;
                         continue;
                     }
