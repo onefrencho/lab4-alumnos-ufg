@@ -1,44 +1,77 @@
 package edu.ufg.alumnos.datos;
 
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
 import edu.ufg.alumnos.modelo.Alumno;
 
-/**
- * Lee el archivo Excel con Apache POI y convierte cada fila en un Alumno.
- *
- * Orden de las columnas en el Excel:
- * A carnet | B nombre | C apellido | D edad | E carrera | F promedio | G anioIngreso
- *
- * La fila 1 trae los encabezados y no se toma como registro.
- */
 public class ExcelReader {
 
     private int filasOmitidas;
+    private final DataFormatter formateador = new DataFormatter();
 
-    /**
-     * Abre el archivo y devuelve los alumnos validos que encuentre.
-     *
-     * @param ruta ruta del archivo .xlsx
-     * @return lista con los alumnos leidos
-     * @throws IOException si el archivo no existe o no se puede abrir
-     */
     public ArrayList<Alumno> leer(String ruta) throws IOException {
         ArrayList<Alumno> alumnos = new ArrayList<>();
         filasOmitidas = 0;
 
-        // René: aqui va la lectura con POI.
-        // 1. Abrir el archivo con XSSFWorkbook (usar try-with-resources).
-        // 2. Tomar la primera hoja y saltar la fila de encabezados.
-        // 3. Recorrer las filas, leer cada celda y armar el Alumno.
-        // 4. Si una fila viene vacia o con datos que no sirven, sumarla a filasOmitidas
-        //    y seguir con la siguiente para que el programa no se caiga.
+        try (FileInputStream fis = new FileInputStream(ruta);
+             Workbook libro = new XSSFWorkbook(fis)) {
+
+            Sheet hoja = libro.getSheetAt(0);
+
+            // i = 1 salta la fila de encabezados
+            for (int i = 1; i <= hoja.getLastRowNum(); i++) {
+                Row fila = hoja.getRow(i);
+                // Las filas vacias tambien cuentan como omitidas
+                if (fila == null || filaVacia(fila)) {
+                    filasOmitidas++;
+                    continue;
+                }
+
+                try {
+                    String carnet = formateador.formatCellValue(fila.getCell(0)).trim();
+                    String nombre = formateador.formatCellValue(fila.getCell(1)).trim();
+                    String apellido = formateador.formatCellValue(fila.getCell(2)).trim();
+                    int edad = Integer.parseInt(formateador.formatCellValue(fila.getCell(3)).trim());
+                    String carrera = formateador.formatCellValue(fila.getCell(4)).trim();
+                    double promedio = Double.parseDouble(formateador.formatCellValue(fila.getCell(5)).trim());
+                    int anio = Integer.parseInt(formateador.formatCellValue(fila.getCell(6)).trim());
+                    if (carnet.isEmpty() || nombre.isEmpty() || apellido.isEmpty() || carrera.isEmpty()) {
+                        filasOmitidas++;
+                        continue;
+                    }
+                    if (edad <= 0 || anio <= 0 || !Double.isFinite(promedio) || promedio < 0 || promedio > 10) {
+                        filasOmitidas++;
+                        continue;
+                    }
+
+                    alumnos.add(new Alumno(carnet, nombre, apellido, edad, carrera, promedio, anio));
+                } catch (NumberFormatException e) {
+                    filasOmitidas++;
+                }
+            }
+        }
 
         return alumnos;
     }
 
-    /** Cantidad de filas que no se pudieron convertir en la ultima lectura. */
+    private boolean filaVacia(Row fila) {
+        for (int c = 0; c < 7; c++) {
+            if (!formateador.formatCellValue(fila.getCell(c)).trim().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
     public int getFilasOmitidas() {
         return filasOmitidas;
     }
